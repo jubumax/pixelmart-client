@@ -271,3 +271,25 @@
     animation: none;
   }
 }
+
+
+/* ash rockets flying on twisting ropes (error / unauthorized) */
+.pm-rope {
+  animation: pm-rope 1.6s linear infinite;
+}
+
+@keyframes pm-rope {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-rope {
+    animation: none;
+  }
+
+  .pm-fly {
+    display: none;
+  }
+}

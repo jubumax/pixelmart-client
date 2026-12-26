@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { RotateCcw, TriangleAlert } from "lucide-react";
+import RocketBackdrop from "@/components/common/scenes/RocketBackdrop";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -14,17 +15,19 @@ export default function ErrorState({
     return (
         <div
             className={cn(
-                "flex min-h-[50vh] flex-col items-center justify-center px-4 text-center",
+                "relative isolate flex min-h-[50vh] flex-col items-center justify-center overflow-hidden px-4 text-center",
                 className
             )}
         >
+            <RocketBackdrop />
+
             <span className="mb-6 flex size-14 items-center justify-center rounded-2xl border bg-card shadow-soft">
                 <TriangleAlert className="size-6 text-destructive" />
             </span>
 
             <h2 className="heading-section">{title}</h2>
             <p className="mt-3 max-w-md text-muted-foreground">{message}</p>
-            
+
             <div className="mt-8 flex flex-wrap justify-center gap-3">
                 {onRetry && (
                     <Button onClick={onRetry}>

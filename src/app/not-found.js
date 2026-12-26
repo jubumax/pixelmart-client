@@ -2,11 +2,14 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Container from "@/components/common/Container";
 import FileStamp from "@/components/common/FileStamp";
+import RocketBackdrop from "@/components/common/scenes/RocketBackdrop";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
     return (
-        <main className="flex flex-1 items-center">
+        <main className="relative isolate flex flex-1 items-center overflow-hidden">
+            <RocketBackdrop />
+
             <Container className="section-y text-center">
                 <FileStamp type="404" className="mb-6 text-xs" />
                 <h1 className="heading-display">This file went missing.</h1>
