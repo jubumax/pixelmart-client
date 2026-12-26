@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# PixelMart
 
-## Getting Started
+**PixelMart** is a multi-vendor marketplace for digital products. Independent creators publish UI kits, templates, source code, graphics, e-books and more; buyers discover them, pay securely, leave verified reviews and download the files from their dashboard.
 
-First, run the development server:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Live URL
+
+- **Client:** https://pixelmart-client-jubumax.vercel.app
+- **Server:** https://pixelmart-server-jubumax.vercel.app
+
+## Key Features
+
+### Everyone
+- **Home** with hero, featured, trending and recently added products, top creators, verified reviews, how-it-works and a seller call to action.
+- **Explore** with search, category, price range, minimum rating, multi file-type filters, sorting and 9-per-page pagination. All filters live in the URL, so a page can be shared and reloaded.
+- **Product details** with a gallery, tags, seller info, reviews and a buy / add-to-cart flow.
+- **Creator profiles**, **product comparison** (up to 3 products) and an **AI product finder** powered by Gemini through the backend.
+
+### Buyers
+- Cart and checkout with a live **Subtotal / Discount / Final** breakdown and coupon codes.
+- **Stripe Checkout** payment, with success, failed and cancelled result pages.
+- Dashboard with stats and charts, purchase history with secure, short-lived downloads, verified-purchase reviews and a wishlist.
+- **Become a seller** application.
+
+### Sellers
+- Dashboard with charts, product management (create, edit, archive) with private file upload, sales history and earnings (10% platform commission, 90% net).
+- See reviews on their products and any moderation reason when a product is rejected.
+
+### Admins
+- Dashboard with charts such as registrations and category distribution.
+- Manage users (role and status, with last-admin protection), seller applications, product moderation (a reason is required to reject), orders, payments, reviews and coupons.
+
+### Experience details
+- **Studio Paper** design system: cream and ink base, vermilion and forest accents, Fraunces and Geist type, file-type "stamp" motif.
+- Real-progress intro on the homepage, branded loading states, error boundaries, and custom 404 / unauthorized / error pages with an animated rocket backdrop.
+- Toasts, confirmation dialogs, scroll reset on navigation, reduced-motion support and a responsive layout.
+
+## Authentication & Route Protection
+
+- **Better Auth** (MongoDB adapter) handles email + password with a password-strength rule, and Google sign-in when configured. `role` and `status` are server-controlled fields that users cannot set themselves, and blocked users cannot create a session.
+- The Better Auth **JWT plugin** issues a short-lived (15 minute) token. `authFetch` sends it as `Authorization: Bearer <token>` and retries once with a fresh token on a `401`.
+- `src/proxy.js` redirects visitors without a session cookie from private routes to `/login?redirect=...`, and the `AuthGuard` waits for the session to load, so a logged-in user who reloads a private page is not sent to the login page.
+- The client only uses roles to shape the UI. The Express server verifies every token against Better Auth's JWKS endpoint and reads the role from the database. See the [server README](https://github.com/jubumax/pixelmart-server#how-better-auth-jwt-verification-works).
+
+## Tech Stack
+
+| Area             | Tools                                                                             |
+| ---------------- | --------------------------------------------------------------------------------- |
+| Framework        | Next.js 16 (App Router), React 19                                                 |
+| Styling & UI     | Tailwind CSS v4, shadcn/ui, Base UI, `class-variance-authority`, `tw-animate-css` |
+| Animation        | `motion`                                                                          |
+| Auth             | Better Auth (JWT plugin, MongoDB adapter)                                         |
+| Charts           | Recharts                                                                          |
+| Icons & feedback | `lucide-react`, `react-icons`, `sonner`                                           |
+| Images           | ImgBB for profile and product images                                              |
+| Server           | Express 5, MongoDB, Stripe, Supabase Storage, Gemini (separate repo)              |
+
+## NPM Packages Used
+
+- `next`, `react`, `react-dom` — framework and UI runtime
+- `better-auth` — authentication, sessions and JWT issuing
+- `mongodb` — database driver for the Better Auth adapter
+- `tailwindcss`, `@tailwindcss/turbopack`, `tw-animate-css` — styling
+- `shadcn`, `@base-ui/react`, `class-variance-authority`, `cn` — component primitives and class utilities
+- `motion` — animations
+- `recharts` — dashboard charts
+- `lucide-react`, `react-icons` — icons
+- `sonner` — toast notifications
+- `eslint`, `eslint-config-next`, `babel-plugin-react-compiler` *(dev)* — linting and React Compiler
+
+## Project Structure
+
+```text
+src/
+├── app/                    # routes: (site) public + private pages, (auth), dashboard
+├── components/             # ui, layout, home, explore, products, dashboard, common
+├── hooks/                  # useAuth, useConfirm, useAsyncData, useIntroProgress
+├── lib/                    # auth, authFetch, api client, validators, helpers
+├── services/               # API calls grouped by feature
+├── constants/
+└── proxy.js                # private route guard
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run Locally
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev                 # http://localhost:3000
+npm run build               # production build
+npm start                   # run the production build
+npm run lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a `.env.local` file (it is git-ignored) with these variables, then start the [server](https://github.com/jubumax/pixelmart-server) on port 5000:
 
-## Learn More
+```text
+NEXT_PUBLIC_API_URL
+MONGODB_URI
+MONGODB_DB
+BETTER_AUTH_SECRET
+BETTER_AUTH_URL
+NEXT_PUBLIC_IMGBB_KEY
+GOOGLE_CLIENT_ID            # optional, enables Google sign-in
+GOOGLE_CLIENT_SECRET        # optional
+```
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+© 2026 PixelMart — [@jubumax](https://www.linkedin.com/in/jubumax) • All rights reserved
